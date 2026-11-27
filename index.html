@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7dfe9">
+<title>Minha Casa em Harmonia</title>
+<style>
+:root{--pink:#f7dfe9;--blue:#dceefa;--yellow:#fff2c9;--mint:#dff2e8;--lilac:#ece4fa;--ink:#39404a;--muted:#68717d;--white:#fff;--line:#eadfe5}
+*{box-sizing:border-box}body{margin:0;background:#fffafc;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,var(--pink),var(--blue));padding:25px 18px 20px;text-align:center}
+h1{margin:0;font-size:27px}header p{margin:7px 0 0;color:#59616b}
+main{max-width:850px;margin:auto;padding:16px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 16px}
+nav button,.action{border:0;border-radius:14px;padding:13px 8px;background:var(--lilac);color:var(--ink);font-weight:650;font-size:14px}
+nav button.active{background:var(--pink);outline:2px solid #e8bfd0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 3px 12px #4631440a}
+h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:14px 0 8px}
+.small{color:var(--muted);font-size:14px}.moods,.actions,.rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.moods button,.rooms button{border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 9px;text-align:left;color:var(--ink);font-size:15px}
+.moods button.selected{background:var(--yellow);border-color:#e6cc7c}
+.task{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-bottom:1px solid #f0e9ed}
+.task:last-child{border:0}.task input{width:21px;height:21px;accent-color:#bd86a0;flex-shrink:0;margin-top:2px}
+.task.done span{text-decoration:line-through;color:#9299a1}.time{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+.action{background:var(--mint);width:100%;margin:5px 0;min-height:46px}
+.action.blue{background:var(--blue)}.action.yellow{background:var(--yellow)}.action.pink{background:var(--pink)}
+input[type=text],textarea,select{width:100%;border:1px solid #dcd4da;border-radius:11px;padding:12px;font:inherit;background:#fff;color:var(--ink);margin:5px 0 10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hidden{display:none}.notice{background:var(--yellow);padding:11px;border-radius:12px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
+@media(min-width:600px){.moods,.rooms{grid-template-columns:repeat(3,1fr)}nav{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>🌷 Minha Casa em Harmonia</h1><p>Um passo de cada vez. Sua casa não precisa estar perfeita.</p></header>
+<main>
+<nav id="nav">
+<button class="active" data-tab="dia">Meu dia</button><button data-tab="casa">Minha casa</button><button data-tab="rotina">Rotinas</button><button data-tab="semana">Semana</button><button data-tab="compras">Compras</button><button data-tab="extra">Minhas tarefas</button>
+</nav>
+<section id="dia" class="tab">
+<div class="panel"><h2>Como está sua energia hoje?</h2><div class="moods">
+<button data-mood="Sem energia">🌧️ Sem energia</button><button data-mood="Normal">🌤️ Normal</button><button data-mood="Com energia">☀️ Com energia</button><button data-mood="Faxina completa">🧽 Faxina completa</button><button data-mood="Visita chegando">🚪 Visita chegando</button>
+</div><p class="small" id="moodMsg">Escolha como você está. Vamos adaptar o tamanho das tarefas ao seu dia.</p></div>
+<div class="panel"><h2>Seu pequeno plano de hoje</h2><div id="todayTasks"></div><button class="action pink" id="newDay">Recomeçar o dia</button></div>
+<div class="panel"><h2>Atalhos para dias diferentes</h2><div class="actions">
+<button class="action blue" data-mode="emergencia">🆘 Modo emergência</button><button class="action yellow" data-mode="cinco">⏱️ Modo 5 minutos</button><button class="action" data-mode="faxina">🧽 Faxina completa</button><button class="action pink" data-mode="visita">🚪 Visita chegando</button>
+</div><p class="small">Escolha um modo sem culpa. Faça o que der e pare quando precisar.</p></div>
+</section>
+<section id="casa" class="tab hidden"><div class="panel"><h2>Limpeza por cômodo</h2><div class="rooms" id="roomButtons"></div><div id="roomTasks"></div></div></section>
+<section id="rotina" class="tab hidden"><div class="panel"><h2>Rotinas leves</h2><h3>☀️ Manhã</h3><div id="morning"></div><h3>🌙 Noite</h3><div id="night"></div></div></section>
+<section id="semana" class="tab hidden"><div class="panel"><h2>Minha semana</h2><p class="small">Uma ideia simples para distribuir o cuidado da casa. Troque os dias como preferir.</p><div id="week"></div></div></section>
+<section id="compras" class="tab hidden"><div class="panel"><h2>Lista de compras</h2><input id="buyInput" type="text" placeholder="O que está faltando?"><button class="action blue" id="addBuy">Adicionar à lista</button><div id="buyList"></div></div><div class="panel"><h2>Cardápio e refeições</h2><textarea id="menuText" rows="5" placeholder="Anote ideias para almoço, jantar e lanches..."></textarea><button class="action" id="saveMenu">Salvar cardápio</button><p class="small" id="menuSaved"></p></div></section>
+<section id="extra" class="tab hidden"><div class="panel"><h2>Uma tarefa que você quer incluir</h2><input id="customInput" type="text" placeholder="Ex.: separar roupas para lavar"><div class="row"><input id="customTime" type="text" placeholder="Tempo (ex.: 10 min)"><button class="action pink" id="addCustom">Adicionar</button></div><div id="customList"></div></div><div class="panel"><h2>Desafios gentis</h2><p>Marque apenas quando quiser. Não há atraso nem punição.</p><div id="challenges"></div></div></section>
+<footer>Feito com carinho para facilitar, não cobrar. 💗<br>Seus dados ficam salvos neste navegador neste aparelho.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rooms={
+'🍽️ Cozinha':['Guardar 5 itens','Lavar ou organizar a pia','Limpar uma bancada','Passar um pano no chão'],
+'🛋️ Sala':['Recolher objetos fora do lugar','Organizar as almofadas','Limpar uma superfície','Varrer ou aspirar'],
+'🛏️ Quartos':['Arrumar a cama','Recolher roupas','Guardar 5 objetos','Organizar uma pequena superfície'],
+'🛁 Banheiros':['Recolher itens da pia','Limpar a pia','Trocar a toalha','Limpeza rápida do vaso'],
+'🧺 Lavanderia':['Separar uma máquina de roupas','Estender ou recolher roupas','Dobrar 5 peças','Organizar produtos'],
+'🌿 Quintais':['Recolher 5 objetos','Varrer um pequeno trecho','Regar plantas','Conferir água dos pets']
+};
+const base=['Beber um copo de água','Abrir a janela e respirar um pouco','Escolher só uma tarefa pequena'];
+let mood='Normal',mode='normal',checks=JSON.parse(localStorage.getItem('mh-checks')||'{}');
+function saveChecks(){localStorage.setItem('mh-checks',JSON.stringify(checks))}
+function taskHTML(label,time='5 min',key=label){let id='t-'+key.replace(/[^a-z0-9]/gi,'').slice(0,30);return `<label class="task ${checks[key]?'done':''}"><input type="checkbox" data-key="${key}" ${checks[key]?'checked':''}><span>${label}</span><small class="time">${time}</small></label>`}
+function renderTasks(el,items,prefix=''){el.innerHTML=items.map((x,i)=>taskHTML(x[0]||x,x[1]||'5 min',prefix+i+(x[0]||x))).join('');wireChecks()}
+function wireChecks(){$$('input[type=checkbox][data-key]').forEach(c=>c.onchange=()=>{checks[c.dataset.key]=c.checked;saveChecks();c.closest('.task').classList.toggle('done',c.checked)})}
+function plan(){let list=mode==='emergencia'?[['Respirar e beber água','2 min'],['Recolher apenas o lixo visível','3 min'],['Escolher um lugar para descansar','2 min']]:mode==='cinco'?[['Escolher uma superfície e cuidar dela','5 min']]:mode==='visita'?[['Liberar um lugar para sentar','5 min'],['Organizar rapidamente o banheiro','5 min'],['Recolher objetos espalhados','5 min']]:mood==='Sem energia'?[['Beber água e fazer uma pausa','2 min'],['Guardar apenas 3 objetos','3 min']]:mood==='Com energia'||mood==='Faxina completa'?[['Arrumar a cama','5 min'],['Cuidar da pia da cozinha','10 min'],['Recolher roupas','5 min'],['Escolher um cômodo para limpar','15 min']]:base.map(x=>[x,'2–5 min']);renderTasks($('#todayTasks'),list,'dia'+mode+mood)}
+$$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.classList.toggle('active',x===b));$$('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+$$('[data-mood]').forEach(b=>b.onclick=()=>{mood=b.dataset.mood;$$('[data-mood]').forEach(x=>x.classList.toggle('selected',x===b));$('#moodMsg').textContent='Hoje: '+mood+'. Seu plano foi ajustado com carinho.';mode='normal';plan()});
+$$('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;plan()});
+$('#newDay').onclick=()=>{mode='normal';mood='Normal';checks={};saveChecks();$$('[data-mood]').forEach(x=>x.classList.remove('selected'));plan()};
+$('#roomButtons').innerHTML=Object.keys(rooms).map(r=>`<button>${r}</button>`).join('');
+$$('#roomButtons button').forEach(b=>b.onclick=()=>{let r=b.textContent;$('#roomTasks').innerHTML=`<h3>${r}</h3>`+rooms[r].map((x,i)=>taskHTML(x,'5–10 min','room'+r+i)).join('');wireChecks()});
+renderTasks($('#morning'),[['Beber água','2 min'],['Arrumar a cama, se possível','3 min'],['Olhar o que é mais importante hoje','2 min']],'man');
+renderTasks($('#night'),[['Guardar o que estiver ao alcance','5 min'],['Deixar uma coisa pronta para amanhã','3 min'],['Desacelerar e descansar','5 min']],'noi');
+const days=['Segunda: cozinha','Terça: banheiro','Quarta: quartos','Quinta: sala','Sexta: lavanderia','Sábado: quintais ou pendências','Domingo: descanso e planejamento leve'];
+renderTasks($('#week'),days.map(x=>[x,'opcional']),'week');
+let buys=JSON.parse(localStorage.getItem('mh-buys')||'[]');
+function drawBuys(){$('#buyList').innerHTML=buys.map((x,i)=>`<label class="task"><input type="checkbox" data-buy="${i}" ${x.done?'checked':''}><span>${x.name}</span><button data-del="${i}" style="margin-left:auto;border:0;background:none;color:#8b6577">Excluir</button></label>`).join('');$$('[data-buy]').forEach(c=>c.onchange=()=>{buys[+c.dataset.buy].done=c.checked;localStorage.setItem('mh-buys',JSON.stringify(buys));drawBuys()});$$('[data-del]').forEach(b=>b.onclick=()=>{buys.splice(+b.dataset.del,1);localStorage.setItem('mh-buys',JSON.stringify(buys));drawBuys()})}
+$('#addBuy').onclick=()=>{let v=$('#buyInput').value.trim();if(v){buys.push({name:v,done:false});$('#buyInput').value='';localStorage.setItem('mh-buys',JSON.stringify(buys));drawBuys()}};
+$('#menuText').value=localStorage.getItem('mh-menu')||'';$('#saveMenu').onclick=()=>{localStorage.setItem('mh-menu',$('#menuText').value);$('#menuSaved').textContent='Cardápio salvo neste aparelho.'};
+let customs=JSON.parse(localStorage.getItem('mh-custom')||'[]');
+function drawCustom(){renderTasks($('#customList'),customs.map(x=>[x.name,x.time]),'custom');}
+$('#addCustom').onclick=()=>{let n=$('#customInput').value.trim(),t=$('#customTime').value.trim()||'quando puder';if(n){customs.push({name:n,time:t});localStorage.setItem('mh-custom',JSON.stringify(customs));$('#customInput').value='';$('#customTime').value='';drawCustom()}};
+renderTasks($('#challenges'),[['Desafio gentil de 7 dias: fazer uma pequena tarefa por dia','opcional'],['Desafio gentil de 30 dias: criar uma rotina possível','opcional']],'challenge');
+drawBuys();drawCustom();plan();
+</script>
+</body></html>
